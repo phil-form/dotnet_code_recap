@@ -1,10 +1,11 @@
 using BiblioTech.Memoire.Modeles;
 using BiblioTech.Memoire.Services;
 
-// Étape 2 : données en mémoire.
+// Étape 3 : données en base, accès en ADO.NET.
 // Seule cette instruction change d'une étape à l'autre : le menu ne dépend
-// que des méthodes publiques de la bibliothèque, pas de la façon de stocker.
-Bibliotheque biblio = new Bibliotheque();
+// que de l'interface IBibliotheque, pas de la façon de stocker.
+// Étape 2 (en mémoire) : IBibliotheque biblio = new Bibliotheque();
+IBibliotheque biblio = new BibliothequeAdo(LireChaineConnexion());
 
 while (true)
 {
@@ -139,4 +140,17 @@ static int LireEntier(string question)
     }
 
     return valeur;
+}
+
+// La chaîne de connexion contient un mot de passe : elle ne doit pas être dans le code.
+// Elle est lue dans la variable d'environnement BIBLIO_CS.
+static string LireChaineConnexion()
+{
+    string? chaine = Environment.GetEnvironmentVariable("BIBLIO_CS");
+    if (string.IsNullOrWhiteSpace(chaine))
+    {
+        throw new InvalidOperationException("Variable d'environnement BIBLIO_CS absente.");
+    }
+
+    return chaine;
 }

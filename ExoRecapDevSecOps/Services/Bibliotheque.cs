@@ -7,7 +7,7 @@ namespace BiblioTech.Memoire.Services;
 /// Les listes sont privées : tout passe par les méthodes publiques,
 /// qui appliquent les règles que la base appliquait à l'étape 1.
 /// </summary>
-public class Bibliotheque
+public class Bibliotheque : IBibliotheque
 {
     private readonly List<Livre> _livres =
     [
