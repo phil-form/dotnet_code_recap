@@ -1,0 +1,4 @@
+CREATE DATABASE Biblio;
+GO
+USE Biblio;
+GO
