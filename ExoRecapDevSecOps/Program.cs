@@ -1,11 +1,13 @@
 using BiblioTech.Memoire.Modeles;
 using BiblioTech.Memoire.Services;
 
-// Étape 3 : données en base, accès en ADO.NET.
+// Étape 4 : données en base, accès avec EF Core.
 // Seule cette instruction change d'une étape à l'autre : le menu ne dépend
 // que de l'interface IBibliotheque, pas de la façon de stocker.
-// Étape 2 (en mémoire) : IBibliotheque biblio = new Bibliotheque();
-IBibliotheque biblio = new BibliothequeAdo(LireChaineConnexion());
+//   Étape 2 (en mémoire) : IBibliotheque biblio = new Bibliotheque();
+//   Étape 3 (ADO.NET)    : IBibliotheque biblio = new BibliothequeAdo("Server=localhost,1433;Database=Biblio;User Id=sa;Password=Dev_Passw0rd!;TrustServerCertificate=True");
+// Chaîne de connexion en dur pour l'exercice : en vrai, jamais de mot de passe dans le code.
+IBibliotheque biblio = new BibliothequeEf("Server=localhost,1433;Database=BiblioEf;User Id=sa;Password=Dev_Passw0rd!;TrustServerCertificate=True");
 
 while (true)
 {
@@ -41,6 +43,9 @@ while (true)
             case "5":
                 ListerPretsEnCours();
                 break;
+            case "6":
+                ListerLivresParCategorie();
+                break;
             default:
                 Console.WriteLine("Choix inconnu.");
                 break;
@@ -62,6 +67,7 @@ void AfficherMenu()
     Console.WriteLine("3. Emprunter un livre");
     Console.WriteLine("4. Rendre un livre");
     Console.WriteLine("5. Prêts en cours");
+    Console.WriteLine("6. Livres par catégorie");
     Console.WriteLine("0. Quitter");
     Console.Write("Choix : ");
 }
@@ -118,6 +124,26 @@ void ListerPretsEnCours()
     }
 }
 
+void ListerLivresParCategorie()
+{
+    // Les catégories n'existent qu'en base EF Core (étape 4B) :
+    // la méthode n'est pas dans IBibliotheque, on vérifie donc le type réel.
+    if (biblio is not BibliothequeEf biblioEf)
+    {
+        Console.WriteLine("Les catégories ne sont disponibles qu'avec EF Core.");
+        return;
+    }
+
+    foreach (Categorie categorie in biblioEf.LivresParCategorie())
+    {
+        Console.WriteLine($"{categorie.Nom} ({categorie.Livres.Count})");
+        foreach (Livre livre in categorie.Livres)
+        {
+            Console.WriteLine($"   - {livre.Titre} ({livre.Auteur})");
+        }
+    }
+}
+
 static string LireTexte(string question)
 {
     Console.Write(question);
@@ -140,17 +166,4 @@ static int LireEntier(string question)
     }
 
     return valeur;
-}
-
-// La chaîne de connexion contient un mot de passe : elle ne doit pas être dans le code.
-// Elle est lue dans la variable d'environnement BIBLIO_CS.
-static string LireChaineConnexion()
-{
-    string? chaine = Environment.GetEnvironmentVariable("BIBLIO_CS");
-    if (string.IsNullOrWhiteSpace(chaine))
-    {
-        throw new InvalidOperationException("Variable d'environnement BIBLIO_CS absente.");
-    }
-
-    return chaine;
 }
